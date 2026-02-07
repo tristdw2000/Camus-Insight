@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加缪式荒诞立场测评 | EXISTENTIAL REPORT</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;600&display=swap');
+
+        :root {
+            --bg: #1a1a1a;
+            --text: #e0e0e0;
+            --accent: #a8a8a8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Noto Serif SC', serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #app { width: 100%; max-width: 450px; padding: 20px; position: relative; }
+
+        /* 验证与加载全屏层 */
+        #overlay-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .line-deco {
+            position: fixed; top: 0; left: 50%; width: 1px; height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--border), transparent);
+            z-index: -1;
+        }
+
+        .card {
+            background: #1f1f1f; padding: 40px 25px; border: 1px solid var(--border);
+            position: relative; margin-top: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .q-num { font-size: 10px; letter-spacing: 4px; color: var(--accent); margin-bottom: 20px; text-transform: uppercase; }
+        .q-text { font-size: 1.25rem; line-height: 1.6; margin-bottom: 40px; font-weight: 600; }
+
+        .pass-input {
+            background: transparent; border: none; border-bottom: 1px solid var(--border);
+            color: #fff; font-size: 1.2rem; padding: 10px; text-align: center;
+            width: 80%; outline: none; transition: 0.3s; margin-bottom: 30px; letter-spacing: 4px;
+        }
+
+        /* 加载动画相关 */
+        #loading-status { font-size: 0.8rem; color: var(--accent); margin-top: 20px; height: 1.2rem; }
+        .scanner-line {
+            width: 200px; height: 1px; background: #fff;
+            box-shadow: 0 0 10px #fff;
+            animation: scan 2s infinite ease-in-out;
+        }
+        @keyframes scan {
+            0% { transform: translateY(-20px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(20px); opacity: 0; }
+        }
+
+        .option {
+            display: block; width: 100%; padding: 18px 20px; margin-bottom: 12px;
+            background: transparent; border: 1px solid var(--border); color: var(--text);
+            text-align: left; cursor: pointer; transition: 0.3s; font-size: 0.95rem;
+        }
+        .option:hover { background: #2a2a2a; border-color: var(--accent); }
+
+        .nav { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 100; }
+        #progress { height: 100%; background: var(--accent); width: 0%; transition: 0.4s; }
+
+        .result-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 30px; }
+        .result-title { font-size: 1.6rem; margin: 10px 0; color: #fff; }
+        .result-content { font-size: 0.95rem; line-height: 1.8; color: #bbb; text-align: justify; }
+        
+        .quote-box {
+            margin-top: 30px; padding: 20px; background: #252525;
+            border-left: 2px solid var(--accent); position: relative;
+        }
+        .quote-text { font-style: italic; font-size: 0.9rem; margin-bottom: 10px; display: block; color: #fff; }
+        .quote-author { font-size: 0.8rem; color: var(--accent); text-align: right; display: block; }
+
+        #capture-area { background-color: #1a1a1a; padding: 15px; }
+
+        .primary-btn {
+            width: 100%; padding: 15px; background: #fff; color: #000;
+            border: none; font-weight: 600; cursor: pointer; margin-top: 20px; letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="overlay-screen">
+    <div class="line-deco"></div>
+    <div id="password-form">
+        <div class="q-num" style="text-align:center">ACCESS VERIFICATION</div>
+        <div class="q-text" style="text-align:center; margin-bottom:20px;">正在验证存在权限</div>
+        <div style="text-align:center"><input type="password" id="pass-field" class="pass-input" placeholder="暗号"></div>
+        <div style="text-align:center"><button class="primary-btn" onclick="checkPassword()" style="width:150px;">验证</button></div>
+    </div>
+    
+    <div id="loading-animation" style="display:none; text-align:center;">
+        <div class="scanner-line"></div>
+        <div id="loading-status">正在解构意识维度...</div>
+    </div>
+</div>
+
+<div class="line-deco"></div>
+<div class="nav"><div id="progress"></div></div>
+
+<div id="app" style="display:none;">
+    <div id="intro" class="card">
+        <div class="q-num">INTRODUCTORY</div>
+        <div class="q-text">加缪式荒诞立场测评<br><span style="font-size: 0.8rem; font-weight: 300; color: var(--accent);">LE MYTHE DE SISYPHE</span></div>
+        <p style="font-size: 0.85rem; color: var(--accent); line-height: 1.8;">报告将分析你在面对荒诞宇宙时的存在立场。<br>基于加缪反抗哲学模型。</p>
+        <button class="primary-btn" onclick="startQuiz()">进入荒诞场域</button>
+    </div>
+
+    <div id="quiz-box" style="display: none;">
+        <div id="question-card" class="card">
+            <div id="q-meta" class="q-num"></div>
+            <div id="q-text" class="q-text"></div>
+            <div id="options-container"></div>
+        </div>
+    </div>
+
+    <div id="result-page" style="display: none;">
+        <div id="capture-area">
+            <div class="card" style="margin-top:0; border:none; box-shadow:none;">
+                <div class="result-header">
+                    <div class="result-subtitle" style="font-size: 0.8rem; color: var(--accent);">EXISTENTIAL STANCE REPORT</div>
+                    <div id="res-title" class="result-title"></div>
+                </div>
+                <div id="res-content" class="result-content"></div>
+                <div id="res-quote" class="quote-box"></div>
+                <div style="margin-top: 40px; font-size: 10px; color: rgba(255,255,255,0.2); text-align: center;">哲学立场分析 · ALBERT CAMUS MODEL</div>
+            </div>
+        </div>
+        <div style="padding: 0 10px;">
+            <button class="primary-btn" onclick="takeScreenshot()">保存报告图片</button>
+            <button class="option" style="text-align: center; margin-top: 15px;" onclick="location.reload()">重新审视存在</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SECRET = "sisyphus1942"; 
+    
+    function checkPassword() {
+        if(document.getElementById('pass-field').value === SECRET) {
+            document.getElementById('overlay-screen').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+        } else {
+            alert("暗号不正确。");
+        }
+    }
+
+    const questions = [
+        { q: "当你意识到某些努力并不会导向确定结果时，你更倾向于：", options: { A: "接受不确定性并继续行动", B: "以讽刺距离看待这一处境", C: "重新为行动寻找其目的", D: "选择中止或撤回该行动" } },
+        { q: "你如何看待“人生终究具有意义”这一命题？", options: { A: "我并不依赖这一命题", B: "我倾向于质疑这一命题", C: "我仍希望这一命题成立", D: "我基本否认这一命题" } },
+        { q: "长期的重复性日常更容易使你产生：", options: { A: "可被容纳的平稳感", B: "清醒而疏离的荒诞感", C: "持续累积的焦虑感", D: "精神层面的抽离感" } },
+        { q: "当你感到低落却难以说明原因时，你通常会：", options: { A: "接受该状态的存在", B: "尝试对其进行分析", C: "强行寻找明确原因", D: "回避并压制该状态" } },
+        { q: "以下哪一表述更接近你对生活的直觉判断？", options: { A: "生活无需被完整解释", B: "生活本身具有荒谬性", C: "生活理应具备价值结构", D: "生活主要由偶然构成" } },
+        { q: "当你确认某种现实无法被改变时，你的第一反应是：", options: { A: "调整自身以适应现实", B: "与现实保持讽刺距离", C: "在局部范围内尝试突破", D: "拒绝承认其合理性" } },
+        { q: "你是否经常产生如下感受？", options: { A: "世界本就如此运作", B: "世界在某种程度上荒唐", C: "世界应当更有秩序", D: "世界让我持续消耗" } },
+        { q: "你更认同以下哪种关于坚持的理解？", options: { A: "无需理由的持续行为", B: "保持清醒的主动选择", C: "通向目标的必要手段", D: "被迫承担的心理负荷" } },
+        { q: "当你想到“一切终将结束”时，你更接近的反应是：", options: { A: "平静而不回避地接受", B: "因此更认真地生活", C: "希望留下可见痕迹", D: "产生意义的空洞感" } },
+        { q: "以下哪句话更容易引起你的共鸣？", options: { A: "活着本身无需理由", B: "直面荒谬而不逃避", C: "主动为生活建构意义", D: "承认放弃具有正当性" } },
+        { q: "你对未来的态度更接近：", options: { A: "顺应时间的自然流动", B: "保持清醒地持续前行", C: "明确目标并持续规划", D: "尽量避免过度设想" } },
+        { q: "当你独处时，你更常体验到的是：", options: { A: "稳定而平缓的感受", B: "清晰而自知的状态", C: "持续运转的思考", D: "情绪与感受的退隐" } }
+    ];
+
+    const results = {
+        A: { title: "持续性反抗型 (Persistent Revolt)", content: "你已跨越了寻求救赎的阶段，站在了荒诞的对面。对你而言，石头滚落并非失败，推石上山本身即是充盈。你选择在清醒的绝望中，作为一名荒诞者持续反抗。", quote: "“攀登顶峰的斗争本身足以充实人的心灵。人们应当想象西西弗斯是快乐的。”", book: "《西西弗神话》" },
+        B: { title: "荒诞清醒型 (Lucid Absurdism)", content: "你拥有一种近乎冷酷的观察力，能够捕捉到理性局限与冷漠世界之间的断裂。这种清醒是你唯一的尊严，让你与世界保持一种神圣的讽刺距离。", quote: "“清醒的意识是所有痛苦的源头，但也是唯一的自尊所在。”", book: "《西西弗神话》" },
+        C: { title: "意义建构型 (Meaning-Oriented Stance)", content: "在荒诞的重压下，你倾向于通过行动赋予世界以秩序。即便深知宇宙沉默，你依然试图通过具体的工作来建立生存的锚点，这正是反抗者的智慧。", quote: "“在这个并没有上帝的世界里，人们至少能通过具体的行动证明自己的价值。”", book: "《反抗者》" },
+        D: { title: "撤回观察型 (Detached Observer)", content: "你正处于荒诞意识的边缘。那种厌倦感是灵魂苏醒的前兆。目前的撤回并非终点，而是意识积蓄的暂停，你在等待真正的觉醒。", quote: "“厌倦感产生于一种机械生活的末尾，但它同时也开启了意识的运动。”", book: "《西西弗神话》" }
+    };
+
+    let step = 0;
+    let answers = [];
+
+    function startQuiz() {
+        document.getElementById('intro').style.display = 'none';
+        document.getElementById('quiz-box').style.display = 'block';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const q = questions[step];
+        document.getElementById('q-meta').innerText = `EXISTENTIAL STEP ${step + 1} / 12`;
+        document.getElementById('q-text').innerText = q.q;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        Object.entries(q.options).forEach(([k, v]) => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = v;
+            btn.onclick = () => next(k);
+            container.appendChild(btn);
+        });
+        document.getElementById('progress').style.width = ((step + 1) / 12 * 100) + '%';
+    }
+
+    function next(ans) {
+        answers.push(ans);
+        if (step < 11) {
+            step++;
+            renderQuestion();
+        } else {
+            startLoading();
+        }
+    }
+
+    function startLoading() {
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('overlay-screen').style.display = 'flex';
+        document.getElementById('password-form').style.display = 'none';
+        document.getElementById('loading-animation').style.display = 'block';
+        
+        const states = ["正在解构意识维度...", "正在测量反抗系数...", "正在捕捉荒诞距离...", "正在生成存在报告..."];
+        let i = 0;
+        const interval = setInterval(() => {
+            document.getElementById('loading-status').innerText = states[i];
+            i++;
+            if(i >= states.length) {
+                clearInterval(interval);
+                showResult();
+            }
+        }, 800);
+    }
+
+    function showResult() {
+        document.getElementById('overlay-screen').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        document.getElementById('quiz-box').style.display = 'none';
+        
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        answers.forEach(a => counts[a]++);
+        let type = 'A';
+        let max = 0;
+        ['A','B','C','D'].forEach(k => {
+            if(counts[k] > max) { max = counts[k]; type = k; }
+            else if(counts[k] === max) {
+                if([0,5,9].includes(answers.indexOf(k))) type = k;
+            }
+        });
+        const res = results[type];
+        document.getElementById('res-title').innerText = res.title;
+        document.getElementById('res-content').innerText = res.content;
+        document.getElementById('res-quote').innerHTML = `<span class="quote-text">${res.quote}</span><span class="quote-author">—— 阿尔贝·加缪 ${res.book}</span>`;
+        document.getElementById('result-page').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+
+    function takeScreenshot() {
+        const area = document.getElementById('capture-area');
+        html2canvas(area, { backgroundColor: "#1a1a1a", scale: 2, useCORS: true }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'camus-report.png';
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    }
+</script>
+</body>
+</html>
